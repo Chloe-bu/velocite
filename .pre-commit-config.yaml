@@ -1,0 +1,7 @@
+# Installer une fois : pip install -r requirements-dev.txt && pre-commit install
+# Ensuite, ruff vérifie le code à chaque « git commit ».
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff

@@ -1,0 +1,9 @@
+line-length = 100
+target-version = "py312"
+extend-exclude = ["src/generer_donnees.py"]
+
+[lint]
+select = ["E", "F", "W", "I"]   # erreurs pycodestyle, pyflakes, avertissements, ordre des imports
+
+[lint.isort]
+known-first-party = ["app", "predict", "check_data", "quality_gate"]
