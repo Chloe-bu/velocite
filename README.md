@@ -7,7 +7,8 @@ qui « marchait sur son PC », est devenu un service **versionné, reproductible
 vérifié par une CI, conteneurisé et livré en deux versions** (`v1.0.0`, `v1.1.0`).
 
 > **Travail réalisé seule** (pas de binôme). Chaque étape a quand même été faite sur une
-> **branche** avec une **pull request** (#1 à #6), fusionnée après vérification de la CI.
+> **branche** avec une **pull request** (#1 à #4, #7, #8), fusionnée après vérification de la
+> CI. Les PR #5 et #6 ont été ouvertes automatiquement par Dependabot (bonus).
 
 ## Le cas
 
@@ -91,6 +92,7 @@ Jeu de test : 269 relevés (20 %, découpage stratifié, graine 42).
 | Version | Réglage | Accuracy | F1 | ROC AUC |
 |---|---|---|---|---|
 | v1.0.0 | `max_depth: 8` | 0.7807 | 0.5874 | 0.8588 |
+| **v1.1.0** (actuelle) | `max_depth: 4` | 0.7658 | 0.5882 | 0.8628 |
 
 Deux `./run.sh` de suite donnent exactement le même `metrics.json` (la CI le vérifie à chaque
 push avec `diff`, et Windows comme Linux trouvent les mêmes valeurs) :
@@ -107,6 +109,44 @@ IDENTIQUES
 ```
 
 Avant correction, deux exécutions du kit donnaient par exemple ROC AUC **0.8784** puis **0.8996**.
+
+## Deux versions : v1.0.0 → v1.1.0
+
+Un seul réglage changé, par la pull request #8 : `max_depth` **8 → 4** (détail des métriques
+avant / après dans [`CHANGELOG.md`](CHANGELOG.md)). Étiquettes Git `v1.0.0` et `v1.1.0`,
+images `velocite:1.0.0` et `velocite:1.1.0`.
+
+**La v1.1.0 est-elle meilleure ?** Légèrement : ROC AUC 0.8588 → 0.8628, F1 stable, et surtout
+rappel 0.778 → 0.833 (plus de stations vides détectées), au prix d'un peu plus de fausses
+alertes (accuracy −1.5 point). Le modèle est plus simple et colle moins à l'entraînement.
+**Je la garde en service** : pour VéloCité, rater une station vide après un concert coûte plus
+cher qu'un camion envoyé pour rien. Les écarts restent petits sur 269 relevés de test : on
+surveille, et on peut revenir à la v1.0.0 en une commande.
+
+Passer d'une version à l'autre (les deux images sont construites) :
+
+```
+$ VELOCITE_VERSION=1.1.0 docker compose up -d --build --wait
+$ docker compose ps
+NAME           IMAGE            STATUS
+velocite-api   velocite:1.1.0   Up 6 seconds (healthy)
+$ curl http://localhost:8000/health
+{"status":"ok","version":"1.1.0"}
+$ curl -X POST http://localhost:8000/predict ... (sortie de concert)
+{"risque":0.749,"vide_dans_1h":true,"version":"1.1.0"}
+
+$ VELOCITE_VERSION=1.0.0 docker compose up -d --no-build --wait     # retour arrière
+$ docker compose ps
+NAME           IMAGE            STATUS
+velocite-api   velocite:1.0.0   Up 5 seconds (healthy)
+$ curl http://localhost:8000/health
+{"status":"ok","version":"1.0.0"}
+$ curl -X POST http://localhost:8000/predict ... (sortie de concert)
+{"risque":0.74,"vide_dans_1h":true,"version":"1.0.0"}
+```
+
+Sans compose : `docker build -t velocite:1.1.0 .` puis `docker run -d -p 8000:8000 velocite:1.1.0`.
+Les images publiées sur GHCR se récupèrent avec `docker pull ghcr.io/chloe-bu/velocite:1.1.0`.
 
 ## Seuils de qualité (`params.yaml`, section `qualite`)
 
@@ -142,7 +182,7 @@ $ curl http://localhost:8000/health
 {"status":"ok","version":"1.0.0"}
 ```
 
-Sortie de concert, un mardi soir de pluie, 3 vélos restants :
+Sortie de concert (sorties de la v1.0.0), un mardi soir de pluie, 3 vélos restants :
 
 ```
 $ curl -X POST http://localhost:8000/predict -H "Content-Type: application/json" \
