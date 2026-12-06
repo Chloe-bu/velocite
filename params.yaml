@@ -1,4 +1,8 @@
-# Paramètres du projet (certains ne sont pas encore lus par le code : à vous de le voir)
+# Paramètres du projet : tous sont lus par le code.
+data:
+  chemin: data/raw/releves.csv
+  md5: 085c66ad831a5ad760de91d04b73a920   # empreinte attendue des données brutes
+
 prepare:
   test_size: 0.2
   seed: 42
