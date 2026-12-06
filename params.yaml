@@ -1,4 +1,4 @@
-# Paramètres du projet : tous sont lus par le code.
+# Paramètres du projet : tous sont lus par le code (src/*.py, tests/).
 data:
   chemin: data/raw/releves.csv
   md5: 085c66ad831a5ad760de91d04b73a920   # empreinte attendue des données brutes
@@ -11,3 +11,9 @@ train:
   n_estimators: 200
   max_depth: 8
   seed: 42
+
+# Porte de qualité : run.sh s'arrête si le modèle passe sous l'un de ces seuils
+# (justification dans le README, section « Seuils de qualité »).
+qualite:
+  roc_auc_min: 0.80
+  f1_min: 0.55
