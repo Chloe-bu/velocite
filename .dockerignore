@@ -1,0 +1,13 @@
+.venv/
+venv/
+.git/
+.github/
+models/
+data/processed/
+metrics.json
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+tests/
+docs/
+*.md
