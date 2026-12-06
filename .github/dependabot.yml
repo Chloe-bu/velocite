@@ -1,0 +1,10 @@
+version: 2
+updates:
+  - package-ecosystem: "pip"           # surveille requirements.txt et requirements-dev.txt
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "github-actions" # surveille les actions de .github/workflows/
+    directory: "/"
+    schedule:
+      interval: "weekly"
